@@ -292,8 +292,6 @@ class MinecraftClient(MDApp):
 
         ids: MDStackLayout = self.welcome_window.ids
         ids.path.value = options.server_directory
-        ids.max_memory.value = options.max_heap_size
-        ids.min_memory.value = options.min_heap_size
         ids.release_option.value = options.release_channel
         ids.release_option.mc_options = self.minecraft_versions.keys()
 
@@ -474,17 +472,23 @@ class MinecraftClient(MDApp):
                 json.dump(metadata, meta_file)
 
         # new for 26.3: disable whitelisting, as it is enabled by default now
+        neo_dir = context["neoforge_dir"]
         server_properties_path = os.path.join(
-            options.server_directory, "server.properties"
+            neo_dir, "server.properties"
         )
         if os.path.isfile(server_properties_path):
-            self.log_warn("existing server.properties found; overwriting it")
+            self.log_warn("Existing server.properties found; overwriting it")
         with open(server_properties_path, "w") as server_properties_file:
             server_properties_file.writelines(["white-list=false"])
-            if self.apmc["set_seed"]:
+            if self.apmc.get("set_seed", False):
                 server_properties_file.writelines(
-                    [f"level-seed={self.apmc['world_seed']}"]
+                    [f"level-seed={self.apmc["world_seed"]}"]
                 )
+            if self.apmc.get("world_difficulty", False):
+                server_properties_file.writelines(
+                    [f"difficulty={self.apmc["world_difficulty"]}"]
+                )
+
 
         os.environ["JAVA_OPTS"] = ""
         neo_run = context["neoforge_run_args"]
@@ -825,8 +829,6 @@ class WelcomeWindow(MDScreen):
         options = get_options()
         Window.minimum_width, Window.minimum_height = (400, 300)
         self.ids["path"].value = options.server_directory
-        self.ids["max_memory"].value = options.max_heap_size
-        self.ids["min_memory"].value = options.min_heap_size
         self.ids["release_option"].value = options.release_channel
 
     def do_delete(self, target):
@@ -846,8 +848,6 @@ class WelcomeWindow(MDScreen):
     def save_options(self):
         options = get_options()
         options.server_directory = self.ids.path.value
-        options.max_heap_size = self.ids.max_memory.value
-        options.min_heap_size = self.ids.min_memory.value
         options.release_channel = self.ids.release_option.value
         Utils.get_settings().save()
         self.client.init()

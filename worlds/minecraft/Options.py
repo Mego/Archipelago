@@ -47,7 +47,7 @@ class EggShardsAvailable(Range):
 
 
 class BossGoal(OptionSet):
-    """Bosses which must be defeated to finish the game."""
+    """Bosses which must be defeated to finish the game. Valid Bosses: Ender Dragon, Wither, Elder Guardian, Warden"""
 
     display_name = "Required Bosses"
     default = ["Ender Dragon"]
@@ -92,14 +92,23 @@ class BeeTraps(Range):
     default = 0
 
 
-class CombatDifficulty(Choice):
-    """Modifies the level of items logically required for exploring dangerous areas and fighting bosses."""
+class CombatLogic(Choice):
+    """Modifies the minimum level of armor, weapons, and items logically required for exploring dangerous areas and fighting bosses."""
 
-    display_name = "Combat Difficulty"
-    option_easy = 0
-    option_normal = 1
-    option_hard = 2
+    display_name = "Combat Logic"
+    option_prepared_gear = 0
+    option_regular_gear = 1
+    option_minimal_gear = 2
     default = 1
+
+
+class WorldDifficulty(Choice):
+    """Sets the Minecraft world difficulty on server start/restart."""
+    display_name = "Difficulty"
+    option_easy = 1
+    option_normal = 2
+    option_hard = 3
+    default = 2
 
 
 class HardAdvancements(Toggle):
@@ -130,6 +139,12 @@ class ImmediateRespawn(DefaultOnToggle):
     """Choose whether to respawn immediately on death, or to be put into the game over screen."""
 
     display_name = "Immediate Respawn"
+
+class OldCollect(Toggle):
+    """If enabled, advancements will be given when !collect and !release are used, even if the player has not completed them.
+     It is recommended to keep this disabled for a better play experience."""
+
+    display_name = "Trigger Advancements on !collect and !release"
 
 
 class StartingItems(OptionList):
@@ -170,8 +185,8 @@ class MCPlandoConnections(PlandoConnections):
     @classmethod
     def can_connect(cls, entrance, exit):
         if (
-            exit in region_info["illegal_connections"]
-            and entrance in region_info["illegal_connections"][exit]
+                exit in region_info["illegal_connections"]
+                and entrance in region_info["illegal_connections"][exit]
         ):
             return False
         return True
@@ -186,14 +201,16 @@ class MinecraftOptions(PerGameCommonOptions):
     required_bosses: BossGoal
     shuffle_structures: ShuffleStructures
     structure_compasses: StructureCompasses
+    world_difficulty: WorldDifficulty
+    combat_logic: CombatLogic
 
-    combat_difficulty: CombatDifficulty
     include_hard_advancements: HardAdvancements
     include_unreasonable_advancements: UnreasonableAdvancements
     include_postgame_advancements: PostgameAdvancements
     bee_traps: BeeTraps
     send_defeated_mobs: SendDefeatedMobs
     immediate_respawn: ImmediateRespawn
+    old_collect: OldCollect
     death_link: DeathLink
     starting_items: StartingItems
 

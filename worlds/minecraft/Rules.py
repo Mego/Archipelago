@@ -148,21 +148,21 @@ def enter_stronghold(
 # Difficulty-dependent functions
 def combat_difficulty(
     world: "MinecraftWorld", state: CollectionState, player: int
-) -> Literal["easy", "normal", "hard"]:
+) -> Literal["prepared_gear", "regular_gear", "minimal_gear"]:
     return typing.cast(
-        Literal["easy", "normal", "hard"], world.options.combat_difficulty.current_key
+        Literal["prepared_gear", "regular_gear", "minimal_gear"], world.options.combat_logic.current_key
     )
 
 
 def can_adventure(world: "MinecraftWorld", state: CollectionState, player: int) -> bool:
     death_link_check = not world.options.death_link or state.has("Bed", player)
-    if combat_difficulty(world, state, player) == "easy":
+    if combat_difficulty(world, state, player) == "prepared_gear":
         return (
             state.has("Progressive Weapons", player, 2)
             and has_iron_ingots(world, state, player)
             and death_link_check
         )
-    elif combat_difficulty(world, state, player) == "hard":
+    elif combat_difficulty(world, state, player) == "minimal_gear":
         return True
     return (
         state.has("Progressive Weapons", player)
@@ -175,14 +175,14 @@ def can_adventure(world: "MinecraftWorld", state: CollectionState, player: int) 
 
 
 def basic_combat(world: "MinecraftWorld", state: CollectionState, player: int) -> bool:
-    if combat_difficulty(world, state, player) == "easy":
+    if combat_difficulty(world, state, player) == "prepared_gear":
         return (
             state.has("Progressive Weapons", player, 2)
             and state.has("Progressive Armor", player)
             and state.has("Shield", player)
             and has_iron_ingots(world, state, player)
         )
-    elif combat_difficulty(world, state, player) == "hard":
+    elif combat_difficulty(world, state, player) == "minimal_gear":
         return True
     return (
         state.has("Progressive Weapons", player)
@@ -194,7 +194,7 @@ def basic_combat(world: "MinecraftWorld", state: CollectionState, player: int) -
 def ominous_vaults(
     world: "MinecraftWorld", state: CollectionState, player: int
 ) -> bool:
-    if combat_difficulty(world, state, player) == "easy":
+    if combat_difficulty(world, state, player) == "prepared_gear":
         return (
             state.can_reach_region("Pillager Outpost", player)
             and state.has("Progressive Weapons", player, 3)
@@ -203,7 +203,7 @@ def ominous_vaults(
             and state.has("Progressive Tools", player, 2)
             and has_iron_ingots(world, state, player)
         )
-    elif combat_difficulty(world, state, player) == "hard":
+    elif combat_difficulty(world, state, player) == "minimal_gear":
         return (
             state.can_reach_region("Pillager Outpost", player)
             and state.has("Progressive Weapons", player, 2)
@@ -223,7 +223,7 @@ def complete_raid(world: "MinecraftWorld", state: CollectionState, player: int) 
     reach_regions = state.can_reach_region(
         "Village", player
     ) and state.can_reach_region("Pillager Outpost", player)
-    if combat_difficulty(world, state, player) == "easy":
+    if combat_difficulty(world, state, player) == "prepared_gear":
         return (
             reach_regions
             and state.has("Progressive Weapons", player, 3)
@@ -233,7 +233,7 @@ def complete_raid(world: "MinecraftWorld", state: CollectionState, player: int) 
             and state.has("Progressive Tools", player, 2)
             and has_iron_ingots(world, state, player)
         )
-    elif combat_difficulty(world, state, player) == "hard":  # might be too hard?
+    elif combat_difficulty(world, state, player) == "minimal_gear":  # might be too hard?
         return (
             reach_regions
             and state.has("Progressive Weapons", player, 2)
@@ -258,14 +258,14 @@ def can_kill_wither(
         and can_brew_potions(world, state, player)
         and can_enchant(world, state, player)
     )
-    if combat_difficulty(world, state, player) == "easy":
+    if combat_difficulty(world, state, player) == "prepared_gear":
         return (
             fortress_loot(world, state, player)
             and normal_kill
             and state.has("Archery", player)
         )
     elif (
-        combat_difficulty(world, state, player) == "hard"
+        combat_difficulty(world, state, player) == "minimal_gear"
     ):  # cheese kill using bedrock ceilings
         return fortress_loot(world, state, player) and (
             normal_kill
@@ -289,7 +289,7 @@ def can_respawn_ender_dragon(
 def can_kill_ender_dragon(
     world: "MinecraftWorld", state: CollectionState, player: int
 ) -> bool:
-    if combat_difficulty(world, state, player) == "easy":
+    if combat_difficulty(world, state, player) == "prepared_gear":
         return (
             state.has("Progressive Weapons", player, 3)
             and state.has("Progressive Armor", player, 2)
@@ -297,7 +297,7 @@ def can_kill_ender_dragon(
             and can_brew_potions(world, state, player)
             and can_enchant(world, state, player)
         )
-    if combat_difficulty(world, state, player) == "hard":
+    if combat_difficulty(world, state, player) == "minimal_gear":
         return (
             state.has("Progressive Weapons", player, 2)
             and state.has("Progressive Armor", player)
@@ -323,7 +323,7 @@ def can_kill_elder_guardian(
     # combat difficulty logic largely copied from can_kill_ender_dragon, with slight tweaks
     # e.g. archery is not considered because bows are not useful, and bucket access is considered to clear mining fatigue with milk
     match combat_difficulty(world, state, player):
-        case "easy":
+        case "prepared_gear":
             return (
                 state.has("Progressive Weapons", player, 3)
                 and state.has("Progressive Armor", player, 2)
@@ -332,14 +332,14 @@ def can_kill_elder_guardian(
                 and state.has("Bucket", player)
                 and state.has("Bed", player)
             )
-        case "normal":
+        case "regular_gear":
             return (
                 state.has("Progressive Weapons", player, 2)
                 and state.has("Progressive Armor", player)
                 and state.has("Bucket", player)
                 and state.has("Bed", player)
             )
-        case "hard":
+        case "minimal_gear":
             return (
                 state.has("Progressive Weapons", player, 2)
                 and state.has("Progressive Armor", player)
@@ -358,7 +358,7 @@ def can_kill_warden(
     # combat difficulty logic largely copied from can_kill_ender_dragon, with slight tweaks
     # e.g. archery is required for all non-hard difficulties, and armor is mostly irrelevant for hard difficulty (since the warden's ranged attacks ignore armor)
     match combat_difficulty(world, state, player):
-        case "easy":
+        case "prepared_gear":
             return (
                 state.has("Progressive Weapons", player, 3)
                 and state.has("Progressive Armor", player, 2)
@@ -367,7 +367,7 @@ def can_kill_warden(
                 and state.has("Bed", player)
                 and state.has("Archery", player)
             )
-        case "normal":
+        case "regular_gear":
             return (
                 state.has("Progressive Weapons", player, 2)
                 and state.has("Progressive Armor", player)
@@ -375,7 +375,7 @@ def can_kill_warden(
                 and state.has("Bed", player)
                 and state.has("Archery", player)
             )
-        case "hard":
+        case "minimal_gear":
             return state.has("Progressive Weapons", player, 2) and state.has(
                 "Bed", player
             )
