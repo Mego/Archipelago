@@ -46,8 +46,8 @@ class MinecraftSettings(settings.Group):
 
     class ReleaseChannel(str):
         """
-        release channel, currently "release", or "beta"
-        any games played on the "beta" channel have a high likelihood of no longer working on the "release" channel.
+        Release channel, currently "release", or "beta"
+        Any games played on the "beta" channel have a high likelihood of no longer working on the "release" channel.
         """
 
     class JavaExecutable(settings.OptionalUserFilePath):
@@ -66,11 +66,8 @@ class MinecraftSettings(settings.Group):
                 raise ValueError(f"'{path}' must be a folder")
 
     server_directory: ServerDirectory = ServerDirectory("Minecraft AP Server Directory")
-    max_heap_size: str = "2G"
-    min_heap_size: str = "1G"
     release_channel: ReleaseChannel = ReleaseChannel("release")
     java: JavaExecutable | None = JavaExecutable(None)
-
 
 class MinecraftWebWorld(WebWorld):
     theme = "jungle"
@@ -175,12 +172,14 @@ class MinecraftWorld(World):
             "starting_items": json.dumps(self.options.starting_items.value),
             "race": self.multiworld.is_race,
             "immediate_respawn": bool(self.options.immediate_respawn.value),
+            "old_collect": bool(self.options.old_collect.value),
             "set_seed": bool(self.options.set_seed.value),
+            "world_difficulty": self.options.world_difficulty.value,
             # Universal Tracker data
             "bosses_to_defeat": list(self.options.required_bosses.value),
             "shuffle_structures": self.options.shuffle_structures.value,
             "structure_compasses": self.options.structure_compasses.value,
-            "combat_difficulty": self.options.combat_difficulty.value,
+            "combat_logic": self.options.combat_logic.value,
             "include_hard_advancements": self.options.include_hard_advancements.value,
             "include_unreasonable_advancements": self.options.include_unreasonable_advancements.value,
             "include_postgame_advancements": self.options.include_postgame_advancements.value,
@@ -208,7 +207,7 @@ class MinecraftWorld(World):
             self.options.structure_compasses.value = self.passthrough[
                 "structure_compasses"
             ]
-            self.options.combat_difficulty.value = self.passthrough["combat_difficulty"]
+            self.options.combat_logic.value = self.passthrough["combat_logic"]
             self.options.include_hard_advancements.value = self.passthrough[
                 "include_hard_advancements"
             ]
@@ -221,6 +220,7 @@ class MinecraftWorld(World):
             self.options.include_mace.value = self.passthrough["include_mace"]
             self.options.death_link.value = self.passthrough["death_link"]
             self.options.immediate_respawn.value = self.passthrough["immediate_respawn"]
+            self.options.world_difficulty.value = self.passthrough["world_difficulty"]
         else:
             self.using_ut = False
 
