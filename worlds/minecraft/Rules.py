@@ -1,7 +1,7 @@
 from BaseClasses import CollectionState
 from worlds.generic.Rules import exclusion_rules
 
-from .Options import CombatDifficulty, DeathLink, IncludeMace, StructureCompasses
+from .Options import CombatLogic, DeathLink, IncludeMace, StructureCompasses
 
 from rule_builder.options import OptionFilter
 from rule_builder.rules import Has, CanReachRegion
@@ -111,9 +111,9 @@ def set_main_rules(self: "MinecraftWorld") -> None:
     no_death_link = OptionFilter(DeathLink, False)
     death_link_check = no_death_link | bed
 
-    easy = OptionFilter(CombatDifficulty, CombatDifficulty.option_easy)
-    normal = OptionFilter(CombatDifficulty, CombatDifficulty.option_normal)
-    hard = OptionFilter(CombatDifficulty, CombatDifficulty.option_hard)
+    easy = OptionFilter(CombatLogic, CombatLogic.option_prepared_gear)
+    normal = OptionFilter(CombatLogic, CombatLogic.option_regular_gear)
+    hard = OptionFilter(CombatLogic, CombatLogic.option_minimal_gear)
 
     easy_adventure = easy & iron_weapons & death_link_check
     normal_adventure = normal & stone_weapons & (furnace | campfire) & death_link_check
