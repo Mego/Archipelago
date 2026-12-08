@@ -97,7 +97,8 @@
 		"Sharpness III Book",
 		"Looting III Book",
 		"Infinity Book",
-		"Shulker Box"
+		"Shulker Box",
+		"Damaged Anvil"
 	],
 	"trap_items": [
 		"Bee Trap"
@@ -130,7 +131,8 @@
 	    "Shulker Box": 4,
 	    "Spyglass": 1,
 	    "Lead": 1,
-	    "Brush": 1
+	    "Brush": 1,
+		"Damaged Anvil": 3
 	},
 	"junk_weights": {
 	    "4 Emeralds": 2,
