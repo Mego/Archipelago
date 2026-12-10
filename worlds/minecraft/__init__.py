@@ -69,6 +69,7 @@ class MinecraftSettings(settings.Group):
     release_channel: ReleaseChannel = ReleaseChannel("release")
     java: JavaExecutable | None = JavaExecutable(None)
 
+
 class MinecraftWebWorld(WebWorld):
     theme = "jungle"
     bug_report_page = "https://github.com/qixils/NeoForgeAP/issues/new?assignees=&labels=bug&template=bug_report.yaml&title=%5BBug%5D%3A+Brief+Description+of+bug+here"
@@ -144,7 +145,7 @@ class MinecraftWorld(World):
             bool(self.options.set_seed.value)
             and self.options.world_seed.value != "random"
         ):
-            world_seed = self.options.world_seed.value
+            world_seed = int(self.options.world_seed.value)
         else:
             world_seed = self.random.getrandbits(32)
         return {
@@ -183,11 +184,14 @@ class MinecraftWorld(World):
             "include_hard_advancements": self.options.include_hard_advancements.value,
             "include_unreasonable_advancements": self.options.include_unreasonable_advancements.value,
             "include_postgame_advancements": self.options.include_postgame_advancements.value,
-            'include_mace': self.options.include_mace.value,
+            "include_mace": self.options.include_mace.value,
         }
 
     def generate_early(self: "MinecraftWorld") -> None:
-        if "Over-Overkill" in self.options.exclude_locations or self.options.include_hard_advancements.value is False:
+        if (
+            "Over-Overkill" in self.options.exclude_locations
+            or self.options.include_hard_advancements.value is False
+        ):
             self.options.include_mace.value = False
         re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
         if re_gen_passthrough and self.game in re_gen_passthrough:
